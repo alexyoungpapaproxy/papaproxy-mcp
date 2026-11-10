@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "papaproxy": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://papaproxy.net/account_new/api/v1/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Bearer fb_YOUR_API_KEY"
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # PapaProxy.net MCP Server
 
-Manage your [PapaProxy.net](https://papaproxy.net) proxies from an AI agent. Connect Cursor, Claude Code, or any MCP client that supports remote servers, and your agent gets 50 tools for your proxy account: stock and pricing, orders and renewals, IP whitelisting, credentials, IP refreshes, usage analytics, billing, and support tickets.
+Manage your [PapaProxy.net](https://papaproxy.net) proxies from an AI agent. Connect Cursor, Claude Code, or any MCP client that supports remote servers, and your agent gets more than 50 tools for your proxy account: stock and pricing, orders and renewals, IP whitelisting, credentials, IP refreshes, usage analytics, billing, and support tickets.
 
 - **Remote server**, nothing to install
 - **Free** on every PapaProxy.net account
@@ -47,9 +47,76 @@ claude mcp add --transport http papaproxy \
   --header "Authorization: Bearer fb_YOUR_API_KEY"
 ```
 
+**VS Code (GitHub Copilot)**
+
+Run **MCP: Open User Configuration** from the Command Palette and add:
+
+```json
+{
+  "servers": {
+    "papaproxy": {
+      "type": "http",
+      "url": "https://papaproxy.net/account_new/api/v1/mcp",
+      "headers": {
+        "Authorization": "Bearer fb_YOUR_API_KEY"
+      }
+    }
+  }
+}
+```
+
+**Codex CLI**
+
+Add this to `~/.codex/config.toml` and set `PAPAPROXY_API_KEY` in the shell you start Codex from:
+
+```toml
+[mcp_servers.papaproxy]
+url = "https://papaproxy.net/account_new/api/v1/mcp"
+bearer_token_env_var = "PAPAPROXY_API_KEY"
+```
+
+**Gemini CLI**
+
+Add this to `~/.gemini/settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "papaproxy": {
+      "httpUrl": "https://papaproxy.net/account_new/api/v1/mcp",
+      "headers": {
+        "Authorization": "Bearer fb_YOUR_API_KEY"
+      }
+    }
+  }
+}
+```
+
+**Claude Desktop**
+
+Claude Desktop can't send an API key header to a remote server, so it connects through the [mcp-remote](https://www.npmjs.com/package/mcp-remote) bridge (requires Node.js). Add this to `claude_desktop_config.json` (Settings → Developer → Edit Config) and restart Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "papaproxy": {
+      "command": "npx",
+      "args": [
+        "-y", "mcp-remote",
+        "https://papaproxy.net/account_new/api/v1/mcp",
+        "--header", "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Bearer fb_YOUR_API_KEY"
+      }
+    }
+  }
+}
+```
+
 **Other clients**
 
-Any MCP client that supports remote servers with custom headers works with the same URL and `Authorization` header.
+Any MCP client that supports remote servers with custom headers works with the same URL and `Authorization` header. Connectors that sign in only with OAuth, such as custom connectors in ChatGPT and in Claude on the web, can't connect yet: the server authenticates with API keys.
 
 Ready-to-use files are in the [`examples`](examples) folder.
 
@@ -66,16 +133,16 @@ Read https://papaproxy.net/developers.md. Using the public endpoints described t
 | Area | Examples |
 |---|---|
 | Stock and pricing | Check IP stock by country (`list_countries`), price a country mix and term (`quote_composite`) |
-| Orders | Buy from your balance (`order_composite`), add IPs to a service, renew, cancel with a prorated refund, toggle auto-renewal |
+| Orders | Buy from your balance (`order_composite`), add IPs to a service, renew (this also restores a suspended service), cancel with a prorated refund, toggle auto-renewal |
 | Proxy settings | IP whitelisting (`add_whitelist_ip`), per-IP connection limits, credential rotation, rotating-proxy connection details |
 | IP refresh | Replace specific IPs or the whole list |
 | Analytics | Usage time series (`get_usage_timeseries`), errors by category (`get_diagnostics`), top destinations, recommendations (`get_recommendations`) |
 | Add-ons | List, buy, and cancel add-ons such as UDP |
 | Billing | Balance, ledger, invoices with PDF download, top-ups |
 | Support | Open, read, reply to, and close tickets |
-| Rotating plans | Sticky sessions: list, rotate, reset, adjust TTL |
+| Rotating plans | Gateway hostnames, ports, and sample connection strings. Sticky sessions are managed through the REST API |
 
-The full list is on the [developer page](https://papaproxy.net/developers.php#mcp).
+The full list of tools, with the scope each requires and the REST endpoint it calls, is in the [API reference](https://papaproxy.net/developers/reference/#mcp-tools).
 
 ### Prompts that work well
 
@@ -88,20 +155,20 @@ Each of these is walked through step by step in [How to Manage Proxies with an A
 
 ## Scopes
 
-Scopes apply the same way to MCP tools and REST calls.
+Scopes apply the same way to MCP tools and REST calls. Paid operations need `wallet:spend` in addition to `services:write`. The scope of every tool and endpoint is listed in the [API reference](https://papaproxy.net/developers/reference/#scopes).
 
 | Scope | What it allows |
 |---|---|
-| `catalog:read` | Products, countries, and prices |
-| `services:read` | Services, proxy lists, credentials, whitelist entries, refresh status |
-| `services:write` | Change credentials and IP whitelisting, refresh IPs, manage sticky sessions, cancel services |
-| `usage:read` | Usage statistics |
-| `wallet:read` | Balance, ledger, and invoice PDFs |
-| `wallet:deposit` | Start a balance top-up and get a checkout URL |
+| `catalog:read` | Products, countries, stock, and prices |
+| `services:read` | Your services, proxy IPs, credentials, IP whitelisting, refresh status, and add-ons |
+| `services:write` | Orders, renewals, cancellation, auto-renewal, credentials, IP whitelisting and connection limits, IP refresh, add-ons, and sticky sessions |
+| `usage:read` | Usage statistics and analytics |
+| `wallet:read` | Balance, transactions, invoices, and payment methods |
+| `wallet:deposit` | Start a balance top-up, get a checkout URL, and track its status |
 | `wallet:spend` | Pay from your balance: purchases, renewals, add-ons, extra IPs, paid IP refreshes |
 | `tickets:read` | Read support tickets |
-| `tickets:write` | Open tickets and reply |
-| `customer:read` | Profile details |
+| `tickets:write` | Open, reply to, and close tickets |
+| `customer:read` | Profile details and login history |
 | `customer:write` | Update profile details |
 | `webhooks` | Manage webhook endpoints and deliveries |
 
@@ -125,14 +192,14 @@ Use a separate key for each integration and environment. Don't paste keys into p
 No. The MCP server and REST API are free on every account. You pay only for the proxies and add-ons you order.
 
 **Does it work with rotating proxies?**
-Yes. For rotating plans, the agent works with gateway connection details and sticky sessions. For datacenter, ISP, and dedicated proxies, it works with IP lists, credentials, and IP whitelisting.
+Yes. For rotating plans, the agent gets the gateway connection details; sticky sessions are managed through the REST API. For datacenter, ISP, and dedicated proxies, it works with IP lists, credentials, and IP whitelisting.
 
 **Do I need programming experience?**
 No. Paste one configuration block with your key, then describe what you need in plain English.
 
 ## REST API
 
-Everything the MCP server does is also available through the REST API with the same keys, plus webhooks for account events.
+The REST API uses the same keys. Most MCP tools call a REST endpoint; a few, such as usage analytics and auto-renewal, are available only through MCP, and sticky sessions and webhooks are available only through REST. The [MCP tools table](https://papaproxy.net/developers/reference/#mcp-tools) shows which is which.
 
 - [API reference](https://papaproxy.net/developers/reference/)
 - [OpenAPI 3.1 specification](https://papaproxy.net/openapi.json)

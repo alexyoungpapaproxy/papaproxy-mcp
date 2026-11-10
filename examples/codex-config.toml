@@ -1,0 +1,4 @@
+# ~/.codex/config.toml — set PAPAPROXY_API_KEY in the shell you start Codex from
+[mcp_servers.papaproxy]
+url = "https://papaproxy.net/account_new/api/v1/mcp"
+bearer_token_env_var = "PAPAPROXY_API_KEY"
