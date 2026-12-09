@@ -1,6 +1,6 @@
 # PapaProxy.net MCP Server
 
-Manage your [PapaProxy.net](https://papaproxy.net) proxies from an AI agent. Connect Cursor, Claude Code, or any MCP client that supports remote servers, and your agent gets more than 50 tools for your proxy account: stock and pricing, orders and renewals, IP whitelisting, credentials, IP refreshes, usage analytics, billing, and support tickets.
+Manage your [PapaProxy.net](https://papaproxy.net) proxies from an AI agent. Connect Grok Build (formerly Cursor), Claude Code, or any MCP client that supports remote servers, and your agent gets more than 50 tools for your proxy account: stock and pricing, orders and renewals, IP whitelisting, credentials, IP refreshes, usage analytics, billing, and support tickets.
 
 - **Remote server**, nothing to install
 - **Free** on every PapaProxy.net account
@@ -20,7 +20,7 @@ In the Dashboard, open [Settings → API keys](https://papaproxy.net/account_new
 
 ### 2. Connect your client
 
-**Cursor**
+**Grok Build (formerly Cursor)**
 
 Add this to `.cursor/mcp.json` in your project or `~/.cursor/mcp.json` for all projects:
 
