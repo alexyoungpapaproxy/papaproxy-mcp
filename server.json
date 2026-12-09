@@ -16,9 +16,17 @@
       "headers": [
         {
           "name": "Authorization",
-          "description": "Bearer token with your PapaProxy.net API key: Bearer fb_YOUR_API_KEY",
+          "description": "PapaProxy.net API key (starts with fb_) sent as a Bearer token. Create it in Dashboard → Settings → API keys.",
           "isRequired": true,
-          "isSecret": true
+          "isSecret": true,
+          "value": "Bearer {papaproxy_api_key}",
+          "variables": {
+            "papaproxy_api_key": {
+              "description": "PapaProxy.net API key, e.g. fb_xxxxxxxx",
+              "isRequired": true,
+              "isSecret": true
+            }
+          }
         }
       ]
     }
