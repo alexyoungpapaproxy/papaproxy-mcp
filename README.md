@@ -1,6 +1,6 @@
 # PapaProxy.net MCP Server
 
-Manage your [PapaProxy.net](https://papaproxy.net) proxies from an AI agent. Connect Grok Build (formerly Cursor), Claude Code, or any MCP client that supports remote servers, and your agent gets more than 50 tools for your proxy account: stock and pricing, orders and renewals, IP whitelisting, credentials, IP refreshes, usage analytics, billing, and support tickets.
+Manage your [PapaProxy.net](https://papaproxy.net) proxies from an AI agent. Connect Grok Build (formerly Cursor), Claude Code, or any MCP client that supports remote servers, and your agent gets more than 50 tools for your proxy account: stock and pricing, orders and renewals, IP whitelisting, credentials, IP refreshes, usage analytics, billing, and support tickets. Listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/?q=papaproxy) as net.papaproxy/mcp.
 
 - **Remote server**, nothing to install
 - **Free** on every PapaProxy.net account
